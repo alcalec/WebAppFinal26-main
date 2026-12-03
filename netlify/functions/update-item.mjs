@@ -1,5 +1,5 @@
-// UPDATE: changes the title of one item.
-// The browser calls this at /api/update-item and sends { id: 5, title: "..." }
+// UPDATE: changes the information of one recipe.
+// The browser calls this at /api/update-item and sends recipe information.
 
 import { getDatabase } from "@netlify/database";
 
@@ -8,9 +8,18 @@ const db = getDatabase();
 export default async function handler(req) {
   const data = await req.json();
 
-  await db.sql`UPDATE items SET title = ${data.title} WHERE id = ${data.id}`;
+  await db.sql`
+    UPDATE items
+    SET
+      title = ${data.title},
+      category = ${data.category},
+      ingredients = ${data.ingredients},
+      instructions = ${data.instructions},
+      servings = ${data.servings}
+    WHERE id = ${data.id}
+  `;
 
-  return Response.json({ message: "Item updated" });
+  return Response.json({ message: "Recipe updated" });
 }
 
 export const config = { path: "/api/update-item" };

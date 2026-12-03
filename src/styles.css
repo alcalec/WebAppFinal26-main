@@ -1,25 +1,82 @@
+
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f4f5;
-  max-width: 600px;
+  font-family: Georgia, serif;
+  background-color: #F7F1E5;
+  color: #463B30;
+  max-width: 800px;
   margin: 40px auto;
-  padding: 0 16px;
+  padding: 0 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+header h1 {
+  font-size: 36px;
+  margin-bottom: 10px;
+  color: #A83232;
+}
+
+header p {
+  font-style: italic;
+  color: #796B5B;
+}
+
+h2 {
+  color: #A83232;
+  border-bottom: 2px solid #D8C8AD;
+  padding-bottom: 8px;
 }
 
 .add-box {
-  margin-bottom: 20px;
+  background-color: #FFFAF0;
+  padding: 24px;
+  border-radius: 10px;
+  margin-bottom: 35px;
+  border: 1px solid #E2D5BF;
 }
 
-input {
-  padding: 8px;
-  font-size: 16px;
-  width: 70%;
+input,
+select,
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  border: 1px solid #CBBDA7;
+  border-radius: 5px;
+  background-color: #FFFDF8;
+  color: #463B30;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  margin-top: 12px;
 }
 
 button {
-  padding: 8px 12px;
-  font-size: 16px;
+  background-color: #A83232;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 16px;
+  font-size: 15px;
   cursor: pointer;
+  margin: 5px 5px 5px 0;
+}
+
+button:hover {
+  background-color: #842626;
 }
 
 ul {
@@ -28,12 +85,42 @@ ul {
 }
 
 li {
-  background-color: white;
-  padding: 12px;
-  margin-bottom: 8px;
-  border-radius: 6px;
+  background-color: #FFFAF0;
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  border: 1px solid #E2D5BF;
+  box-shadow: 0 2px 6px rgba(70, 59, 48, 0.08);
 }
 
-li span {
-  margin-right: 12px;
+li h3 {
+  margin-top: 0;
+  font-size: 24px;
+  color: #A83232;
+}
+
+.recipe-details {
+  border-top: 1px solid #E2D5BF;
+  margin-top: 15px;
+  padding-top: 15px;
+  line-height: 1.7;
+}
+
+.recipe-details strong {
+  color: #842626;
+}
+
+.serving-controls {
+  background-color: #F7F1E5;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  margin-top: 50px;
+  padding: 20px;
+  color: #796B5B;
+  font-size: 14px;
 }

@@ -1,25 +1,146 @@
+
 // app.js runs in the browser.
-//
-// The browser can't talk to the database directly. Instead, it uses fetch()
-// to send a message to one of our Netlify Functions (in netlify/functions/),
-// and the function talks to the database.
-//
-// "async" and "await" are needed whenever we talk to the server.
-// "await" just means: wait for the server to answer before moving on.
+// It uses fetch() to communicate with our Netlify Functions.
+
+let recipes = [];
+let editingId = null;
+let servingScales = {};
 
 
-// READ: get all the items from the server and show them on the page
+// HELPER: safely display recipe text
+function escapeHTML(text) {
+  return String(text ?? "").replace(/[&<>"']/g, character => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+    return entities[character];
+  });
+}
+
+
+// HELPER: convert a fraction into a number
+function parseFraction(value) {
+  if (value.includes("/")) {
+    const parts = value.split("/");
+    return Number(parts[0]) / Number(parts[1]);
+  }
+
+  return Number(value);
+}
+
+
+// HELPER: display numbers as fractions when possible
+function formatQuantity(value) {
+  if (value === 0) return "0";
+
+  const whole = Math.floor(value);
+  const remainder = value - whole;
+
+  let numerator = Math.round(remainder * 16);
+  let denominator = 16;
+
+  if (numerator === 16) {
+    return String(whole + 1);
+  }
+
+  if (numerator === 0) {
+    return String(whole);
+  }
+
+  // Simplify the fraction
+  while (numerator % 2 === 0 && denominator % 2 === 0) {
+    numerator /= 2;
+    denominator /= 2;
+  }
+
+  if (whole === 0) {
+    return `${numerator}/${denominator}`;
+  }
+
+  return `${whole} ${numerator}/${denominator}`;
+}
+
+
+// HELPER: adjust the quantity at the beginning of an ingredient line
+function adjustIngredient(line, scale) {
+  const mixedNumber = line.match(/^(\d+)\s+(\d+\/\d+)(?=\s|$)/);
+
+  let quantity;
+  let remaining;
+
+  if (mixedNumber) {
+    quantity = Number(mixedNumber[1]) +
+      parseFraction(mixedNumber[2]);
+
+    remaining = line.slice(mixedNumber[0].length);
+  } else {
+    const match = line.match(/^(\d+\/\d+|\d+(?:\.\d+)?)(?=\s|$)/);
+
+    // Leave ingredients without a recognizable quantity unchanged
+    if (!match) {
+      return line;
+    }
+
+    quantity = parseFraction(match[1]);
+    remaining = line.slice(match[0].length);
+  }
+
+  return formatQuantity(quantity * scale) + remaining;
+}
+
+
+// READ: get all recipes and display them
 async function loadItems() {
   const response = await fetch("/api/get-items");
-  const items = await response.json();
+  recipes = await response.json();
 
+  renderRecipes();
+}
+
+
+// DISPLAY: build each recipe card
+function renderRecipes() {
   const list = document.getElementById("item-list");
   list.innerHTML = "";
 
-  for (const item of items) {
+  for (const item of recipes) {
+    const scale = servingScales[item.id] ?? 1;
+
+    const ingredients = String(item.ingredients ?? "")
+      .split("\n")
+      .map(line => adjustIngredient(line, scale))
+      .map(line => escapeHTML(line))
+      .join("<br>");
+
+    const instructions = escapeHTML(item.instructions)
+      .replace(/\n/g, "<br>");
+
     list.innerHTML += `
       <li>
-        <span>${item.title}</span>
+        <h3>${escapeHTML(item.title)}</h3>
+        <p><strong>Category:</strong> ${escapeHTML(item.category)}</p>
+
+        <div class="serving-controls">
+          <strong>Servings: ${formatQuantity(Number(item.servings) * scale)}</strong>
+          <div>
+            <button onclick="changeServing(${item.id}, 0.5)">Half</button>
+            <button onclick="changeServing(${item.id}, 1)">Original</button>
+            <button onclick="changeServing(${item.id}, 2)">Double</button>
+          </div>
+        </div>
+
+        <div class="recipe-details">
+          <strong>Ingredients:</strong>
+          <p>${ingredients}</p>
+
+          <strong>Instructions:</strong>
+          <p>${instructions}</p>
+        </div>
+
         <button onclick="editItem(${item.id})">Edit</button>
         <button onclick="deleteItem(${item.id})">Delete</button>
       </li>
@@ -28,46 +149,112 @@ async function loadItems() {
 }
 
 
-// CREATE: add a new item using the text in the input box
+// SERVINGS: adjust one recipe without changing the saved recipe
+function changeServing(id, scale) {
+  servingScales[id] = scale;
+  renderRecipes();
+}
+
+
+// CREATE or UPDATE: save a recipe using the form
 async function addItem() {
-  const input = document.getElementById("title-input");
-  const title = input.value;
+  const title = document.getElementById("title-input").value;
+  const category = document.getElementById("category-input").value;
+  const ingredients = document.getElementById("ingredients-input").value;
+  const instructions = document.getElementById("instructions-input").value;
+  const servings = Number(document.getElementById("servings-input").value);
 
-  if (title === "") {
-    alert("Please type something first!");
+  if (
+    title === "" ||
+    category === "" ||
+    ingredients === "" ||
+    instructions === "" ||
+    !Number.isInteger(servings) ||
+    servings < 1
+  ) {
+    alert("Please complete all recipe fields!");
     return;
   }
 
-  await fetch("/api/add-item", {
+  const recipe = {
+    title: title,
+    category: category,
+    ingredients: ingredients,
+    instructions: instructions,
+    servings: servings
+  };
+
+  let url = "/api/add-item";
+
+  if (editingId !== null) {
+    url = "/api/update-item";
+    recipe.id = editingId;
+  }
+
+  const response = await fetch(url, {
     method: "POST",
-    body: JSON.stringify({ title: title }),
+    body: JSON.stringify(recipe),
   });
 
-  input.value = "";
-  loadItems();
-}
-
-
-// UPDATE: ask for a new title, then save it
-async function editItem(id) {
-  const newTitle = prompt("Enter the new title:");
-
-  if (newTitle === null || newTitle === "") {
+  if (!response.ok) {
+    alert("Something went wrong while saving the recipe.");
     return;
   }
 
-  await fetch("/api/update-item", {
-    method: "POST",
-    body: JSON.stringify({ id: id, title: newTitle }),
-  });
+  // Reset serving adjustment if an existing recipe was edited
+  if (editingId !== null) {
+    delete servingScales[editingId];
+  }
 
-  loadItems();
+  resetForm();
+  await loadItems();
 }
 
 
-// DELETE: remove an item
+// UPDATE: fill the form with an existing recipe
+function editItem(id) {
+  const item = recipes.find(recipe => recipe.id === id);
+
+  if (!item) return;
+
+  editingId = id;
+
+  document.getElementById("title-input").value = item.title;
+  document.getElementById("category-input").value = item.category;
+  document.getElementById("ingredients-input").value = item.ingredients;
+  document.getElementById("instructions-input").value = item.instructions;
+  document.getElementById("servings-input").value = item.servings;
+
+  document.getElementById("submit-button").textContent = "Save Changes";
+  document.getElementById("cancel-edit-button").hidden = false;
+
+  document.querySelector(".add-box").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+// CANCEL: stop editing
+function cancelEdit() {
+  resetForm();
+}
+
+// RESET: return the form to its original state
+function resetForm() {
+  editingId = null;
+
+  document.getElementById("title-input").value = "";
+  document.getElementById("category-input").value = "";
+  document.getElementById("ingredients-input").value = "";
+  document.getElementById("instructions-input").value = "";
+  document.getElementById("servings-input").value = 4;
+
+  document.getElementById("submit-button").textContent = "Add Recipe";
+  document.getElementById("cancel-edit-button").hidden = true;
+}
+
+// DELETE: remove a recipe
 async function deleteItem(id) {
-  if (!confirm("Are you sure you want to delete this?")) {
+  if (!confirm("Are you sure you want to delete this recipe?")) {
     return;
   }
 
@@ -76,9 +263,9 @@ async function deleteItem(id) {
     body: JSON.stringify({ id: id }),
   });
 
-  loadItems();
+  delete servingScales[id];
+  await loadItems();
 }
 
-
-// Show the items as soon as the page opens
+// Show recipes as soon as the page opens
 loadItems();
