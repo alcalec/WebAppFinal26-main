@@ -2,23 +2,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Set the page character encoding and browser display settings -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Set the browser tab title -->
   <title>We're Losing Recipes</title>
+
+  <!-- Connect the CSS stylesheet -->
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+  <!-- Page header with the project name and description -->
   <header>
     <h1>We're Losing Recipes</h1>
     <p>A place to share and save recipes</p>
   </header>
 
+  <!-- Main content of the website -->
   <main>
+
+    <!-- Form used to add or edit recipes -->
     <section class="add-box">
       <h2>Share a Recipe</h2>
 
+      <!-- Recipe name input -->
       <input type="text" id="title-input" placeholder="Recipe name">
 
+      <!-- Select a category for the recipe -->
       <select id="category-input">
         <option value="">Choose a category</option>
         <option value="Breakfast">Breakfast</option>
@@ -28,27 +40,39 @@
         <option value="Other">Other</option>
       </select>
 
+      <!-- Enter ingredients, with each ingredient on a separate line -->
       <textarea id="ingredients-input" placeholder="Ingredients (one per line)"></textarea>
 
+      <!-- Enter the recipe's cooking instructions -->
       <textarea id="instructions-input" placeholder="Cooking instructions"></textarea>
 
+      <!-- Set the number of servings for the recipe -->
       <label for="servings-input">Number of servings</label>
       <input type="number" id="servings-input" min="1" value="4">
 
+      <!-- Submit a new recipe or save changes to an existing one -->
       <button id="submit-button" onclick="addItem()">Add Recipe</button>
+
+      <!-- Cancel editing and return the form to its original state -->
       <button id="cancel-edit-button" onclick="cancelEdit()" hidden>Cancel</button>
     </section>
 
+    <!-- Section where saved recipes are displayed -->
     <section class="recipe-list">
       <h2>Our Recipes</h2>
+
+      <!-- JavaScript adds recipe cards to this list -->
       <ul id="item-list"></ul>
     </section>
+
   </main>
 
+  <!-- Page footer -->
   <footer>
     <p>&copy; 2026 Alcocer</p>
   </footer>
 
+  <!-- Connect the JavaScript file that handles recipe functionality -->
   <script src="app.js"></script>
 </body>
 </html>

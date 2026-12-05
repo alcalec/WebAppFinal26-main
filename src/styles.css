@@ -1,4 +1,5 @@
 
+/* Main page styling */
 body {
   font-family: Georgia, serif;
   background-color: #F7F1E5;
@@ -8,6 +9,7 @@ body {
   padding: 0 20px;
 }
 
+/* Header styling */
 header {
   text-align: center;
   margin-bottom: 40px;
@@ -24,12 +26,14 @@ header p {
   color: #796B5B;
 }
 
+/* Section headings */
 h2 {
   color: #A83232;
   border-bottom: 2px solid #D8C8AD;
   padding-bottom: 8px;
 }
 
+/* Recipe form container */
 .add-box {
   background-color: #FFFAF0;
   padding: 24px;
@@ -38,6 +42,7 @@ h2 {
   border: 1px solid #E2D5BF;
 }
 
+/* Style all form input fields */
 input,
 select,
 textarea {
@@ -54,16 +59,26 @@ textarea {
   color: #463B30;
 }
 
+/* Set the size and resizing behavior of text areas */
 textarea {
   min-height: 100px;
   resize: vertical;
 }
 
+/* Change input borders when the user hovers over them */
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #A83232;
+}
+
+/* Form label styling */
 label {
   display: block;
   margin-top: 12px;
 }
 
+/* Button styling */
 button {
   background-color: #A83232;
   color: white;
@@ -75,15 +90,18 @@ button {
   margin: 5px 5px 5px 0;
 }
 
+/* Change button color when the user hovers over it */
 button:hover {
   background-color: #842626;
 }
 
+/* Recipe list styling */
 ul {
   list-style: none;
   padding: 0;
 }
 
+/* Individual recipe card styling */
 li {
   background-color: #FFFAF0;
   padding: 24px;
@@ -93,12 +111,14 @@ li {
   box-shadow: 0 2px 6px rgba(70, 59, 48, 0.08);
 }
 
+/* Recipe title styling */
 li h3 {
   margin-top: 0;
   font-size: 24px;
   color: #A83232;
 }
 
+/* Recipe ingredients and instructions styling */
 .recipe-details {
   border-top: 1px solid #E2D5BF;
   margin-top: 15px;
@@ -106,17 +126,25 @@ li h3 {
   line-height: 1.7;
 }
 
+/* Highlight the ingredients and instructions labels */
 .recipe-details strong {
   color: #842626;
 }
 
+/* Serving adjustment controls */
 .serving-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   background-color: #F7F1E5;
   padding: 12px;
   border-radius: 6px;
   margin: 15px 0;
 }
 
+/* Footer styling */
 footer {
   text-align: center;
   margin-top: 50px;
